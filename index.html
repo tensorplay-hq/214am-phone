@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#07090e" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%2307090e%27/%3E%3Crect x=%279%27 y=%274%27 width=%2714%27 height=%2724%27 rx=%273%27 fill=%27%2310141f%27 stroke=%27%233b82f6%27 stroke-width=%271.8%27/%3E%3Ccircle cx=%2716%27 cy=%2724%27 r=%271.2%27 fill=%27%23ef4444%27/%3E%3C/svg%3E" />
 <meta name="description" content="Found an unlocked phone on the 2:14 AM train. 14% battery. Crack the 4-digit Hidden Vault and confront the caller in 5 turns before remote wipe." />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="THE 2:14 AM PHONE — 5-Minute Interactive Mystery" />
@@ -248,10 +249,57 @@
     background: transparent;
   }
 
+  .status-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
   .status-time {
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.01em;
     color: #f8fafc;
+  }
+
+  .audio-toggle {
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    border: 1px solid rgba(147, 197, 253, 0.28);
+    background: rgba(59, 130, 246, 0.14);
+    color: #dbeafe;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-family: var(--font-sans);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  }
+  .audio-toggle:hover {
+    background: rgba(59, 130, 246, 0.24);
+    border-color: rgba(147, 197, 253, 0.48);
+  }
+  .audio-toggle:focus-visible {
+    outline: 2px solid #93c5fd;
+    outline-offset: 2px;
+  }
+  .audio-toggle.is-muted {
+    background: rgba(15, 23, 42, 0.56);
+    border-color: rgba(148, 163, 184, 0.24);
+    color: #94a3b8;
+  }
+  .audio-toggle.is-muted .audio-wave { display: none; }
+  .audio-toggle.is-muted .audio-slash { display: inline; }
+  .audio-toggle:not(.is-muted) .audio-slash { display: none; }
+  .phone-screen.is-social .audio-toggle { display: none; }
+  @media (max-width: 350px) {
+    .audio-toggle-label { display: none; }
   }
 
   .dynamic-island {
@@ -306,10 +354,11 @@
     box-shadow: 0 12px 28px rgba(0,0,0,0.55);
     transform: translateY(-130%);
     opacity: 0;
+    pointer-events: none;
     transition: all 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
     cursor: pointer;
   }
-  .push-banner.show { transform: translateY(0); opacity: 1; }
+  .push-banner.show { transform: translateY(0); opacity: 1; pointer-events: auto; }
   .push-title { font-size: 11px; color: #93c5fd; font-weight: 700; margin-bottom: 2px; }
   .push-body { font-size: 12.5px; color: #f8fafc; line-height: 1.35; }
 
@@ -933,7 +982,18 @@
   <main class="phone-frame">
     <div class="phone-screen is-lock" id="phoneScreen">
       <div class="status-bar">
-        <span class="status-time">02:14</span>
+        <div class="status-left">
+          <span class="status-time">02:14</span>
+          <button type="button" class="audio-toggle" id="btnAudio" data-action="toggleAudio" aria-pressed="true" aria-label="Mute sound effects" title="Mute sound effects">
+            <svg class="audio-icon" width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M2.4 6.1H5.1L8.6 3.1V12.9L5.1 9.9H2.4V6.1Z" fill="currentColor"/>
+              <path class="audio-wave" d="M10.8 5.4C11.7 6.1 12.2 7 12.2 8C12.2 9 11.7 9.9 10.8 10.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              <path class="audio-wave" d="M12.7 3.7C14 4.8 14.7 6.3 14.7 8C14.7 9.7 14 11.2 12.7 12.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              <path class="audio-slash" d="M10.6 5.6L14.4 10.4M14.4 5.6L10.6 10.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <span class="audio-toggle-label" id="audioToggleLabel">SFX</span>
+          </button>
+        </div>
         <div class="dynamic-island"></div>
         <div class="status-right">
           <svg width="16" height="11" viewBox="0 0 16 11" fill="none" aria-hidden="true">
@@ -987,6 +1047,10 @@ const I18N = {
     clueBoxTitle: "Core Evidence Collected",
     hintBtn: "Need a Hint?",
     resetBtn: "Restart Case",
+    audioOnLabel: "SFX",
+    audioOffLabel: "MUTE",
+    audioMuteAria: "Mute sound effects",
+    audioUnmuteAria: "Enable sound effects",
     hintText: "1) Open Photos -> inspect 'IMG_4092.JPG' EXIF info.\n2) Read Notes + Photo #2 (Ticket) + Messages (Locker / 408) to build the 4-digit Vault PIN: Train # (24) + Room last 2 digits (08) = 2408.\n3) Unlock Hidden Vault, then confront Unknown Caller with the Vault memo + 1 more piece of evidence.",
     lockDate: "Friday, Dec 11 · Line 4 Last Train",
     lockNotif1Title: "MESSAGES · Maya",
@@ -1160,6 +1224,10 @@ const I18N = {
     clueBoxTitle: "已收集核心铁证",
     hintBtn: "卡关提示",
     resetBtn: "重玩本案",
+    audioOnLabel: "音效",
+    audioOffLabel: "静音",
+    audioMuteAria: "关闭音效",
+    audioUnmuteAria: "开启音效",
     hintText: "1）打开【相册】-> 点开「IMG_4092.JPG」查看照片 EXIF 信息。\n2）结合【备忘录】密码规则 +【车票照片】车次（24）+【消息】房号（408 后两位 08）-> 拼出密码 2408。\n3）解锁【加密相册】后，去【消息 -> 陌生号码】甩出加密录音 + 至少 1 条铁证逼对方彻底破防！",
     lockDate: "12月11日 星期五 · 4号线末班车",
     lockNotif1Title: "消息 · 林晚",
@@ -1404,6 +1472,441 @@ function tpTrack(event, step = "", meta = {}) {
   } catch (_) {}
 }
 
+// Realistic Found Phone Web Audio Engine (Mixkit SFX Free License ONLY; zero BGM).
+// Uses strictly relative ./assets/audio/... URLs resolved against document.baseURI so
+// GitHub Pages project paths (/214am-phone/) and local previews both load cleanly.
+const TP_AUDIO_ASSETS = Object.freeze({
+  train: "./assets/audio/train-ambience.mp3",
+  tap: "./assets/audio/ui-tap.mp3",
+  msg: "./assets/audio/msg-pop.mp3",
+  notif: "./assets/audio/notif-dry.mp3",
+  glitch: "./assets/audio/glitch-hit.mp3",
+  clue: "./assets/audio/clue-reveal.mp3",
+  swell: "./assets/audio/vault-swell.mp3",
+  tick: "./assets/audio/clock-tick.mp3",
+  heartbeat: "./assets/audio/heartbeat-tension.mp3",
+  finale: "./assets/audio/finale-sting.mp3"
+});
+
+const TPAudio = (() => {
+  const dbToGain = (db) => Math.pow(10, db / 20);
+  const AMB_TARGET_GAIN = dbToGain(-21);
+  const TICK_VAULT_GAIN = dbToGain(-23);
+  const TICK_CONFRONT_GAIN = dbToGain(-25);
+  const HEARTBEAT_GAIN = dbToGain(-20);
+  const MAX_ACTIVE_SFX = 8;
+
+  const SFX_GAINS = {
+    tap: dbToGain(-11),
+    msg: dbToGain(-7),
+    notif: dbToGain(-10),
+    glitch: dbToGain(-11),
+    clue: dbToGain(-9),
+    swell: dbToGain(-9),
+    finale: dbToGain(-7)
+  };
+
+  let ctx = null;
+  let masterGain = null;
+  let ambienceGain = null;
+  let sfxGain = null;
+  let limiter = null;
+
+  let unlocked = false;
+  let muted = false;
+  let bgSuspended = false;
+  let suspendTimer = null;
+  let activeSfxCount = 0;
+
+  const buffers = new Map();
+  const pendingLoads = new Map();
+  const loopNodes = {
+    train: { src: null, gain: null, started: false },
+    tick: { src: null, gain: null, started: false },
+    heartbeat: { src: null, gain: null, started: false }
+  };
+
+  function resolveUrl(relPath) {
+    try {
+      const base = (typeof document !== "undefined" && document.baseURI)
+        ? document.baseURI
+        : (typeof window !== "undefined" && window.location && window.location.href)
+          ? window.location.href
+          : "";
+      if (base && typeof URL === "function") {
+        return new URL(relPath, base).href;
+      }
+    } catch (_) {}
+    return relPath;
+  }
+
+  function getAudioCtor() {
+    if (typeof window === "undefined") return null;
+    return window.AudioContext || window.webkitAudioContext || null;
+  }
+
+  function rampGain(gainNode, target, durationSec = 0.08) {
+    if (!ctx || !gainNode || !gainNode.gain) return;
+    try {
+      const now = ctx.currentTime;
+      const p = gainNode.gain;
+      const cur = typeof p.value === "number" ? p.value : target;
+      if (typeof p.cancelScheduledValues === "function") p.cancelScheduledValues(now);
+      if (typeof p.setValueAtTime === "function") p.setValueAtTime(cur, now);
+      if (typeof p.linearRampToValueAtTime === "function") {
+        p.linearRampToValueAtTime(Math.max(0, target), now + Math.max(0.005, durationSec));
+      } else {
+        p.value = Math.max(0, target);
+      }
+    } catch (_) {}
+  }
+
+  function ensureContext() {
+    if (isSocialMode) return null;
+    if (ctx) return ctx;
+    const Ctor = getAudioCtor();
+    if (!Ctor) return null;
+    try {
+      ctx = new Ctor();
+      masterGain = ctx.createGain();
+      ambienceGain = ctx.createGain();
+      sfxGain = ctx.createGain();
+      masterGain.gain.value = muted ? 0 : 1;
+      ambienceGain.gain.value = 0;
+      sfxGain.gain.value = 1;
+
+      ambienceGain.connect(masterGain);
+      sfxGain.connect(masterGain);
+
+      if (typeof ctx.createDynamicsCompressor === "function") {
+        limiter = ctx.createDynamicsCompressor();
+        limiter.threshold.value = -3;
+        limiter.knee.value = 6;
+        limiter.ratio.value = 12;
+        limiter.attack.value = 0.003;
+        limiter.release.value = 0.15;
+        masterGain.connect(limiter);
+        limiter.connect(ctx.destination);
+      } else {
+        masterGain.connect(ctx.destination);
+      }
+    } catch (_) {
+      ctx = null;
+      return null;
+    }
+    return ctx;
+  }
+
+  function computeLoopBounds(buffer) {
+    try {
+      if (!buffer || typeof buffer.getChannelData !== "function" || !buffer.sampleRate) {
+        return { start: 0, end: buffer ? buffer.duration : 0 };
+      }
+      const data = buffer.getChannelData(0);
+      const len = data.length;
+      const threshold = 0.001; // -60 dBFS strips MP3 encoder padding silence
+      let first = 0;
+      while (first < len && Math.abs(data[first]) < threshold) first++;
+      let last = len - 1;
+      while (last > first && Math.abs(data[last]) < threshold) last--;
+      const sr = buffer.sampleRate;
+      const start = Math.min(buffer.duration * 0.15, first / sr);
+      const end = Math.max(start + 0.2, (last + 1) / sr);
+      return { start, end: Math.min(buffer.duration, end) };
+    } catch (_) {
+      return { start: 0, end: buffer ? buffer.duration : 0 };
+    }
+  }
+
+  function decodeBuffer(audioCtx, arrayBuf) {
+    return new Promise((resolve) => {
+      try {
+        const res = audioCtx.decodeAudioData(
+          arrayBuf,
+          (decoded) => resolve(decoded || null),
+          () => resolve(null)
+        );
+        if (res && typeof res.then === "function") {
+          res.then((decoded) => resolve(decoded || null)).catch(() => resolve(null));
+        }
+      } catch (_) {
+        resolve(null);
+      }
+    });
+  }
+
+  function loadCue(cueId) {
+    if (isSocialMode || !TP_AUDIO_ASSETS[cueId]) return Promise.resolve(null);
+    if (buffers.has(cueId)) return Promise.resolve(buffers.get(cueId));
+    if (pendingLoads.has(cueId)) return pendingLoads.get(cueId);
+    if (typeof fetch !== "function") return Promise.resolve(null);
+    const audioCtx = ensureContext();
+    if (!audioCtx) return Promise.resolve(null);
+
+    const url = resolveUrl(TP_AUDIO_ASSETS[cueId]);
+    const p = fetch(url)
+      .then((resp) => (resp && resp.ok ? resp.arrayBuffer() : null))
+      .then((arr) => (arr ? decodeBuffer(audioCtx, arr) : null))
+      .then((decoded) => {
+        buffers.set(cueId, decoded || null);
+        pendingLoads.delete(cueId);
+        return decoded || null;
+      })
+      .catch(() => {
+        buffers.set(cueId, null);
+        pendingLoads.delete(cueId);
+        return null;
+      });
+    pendingLoads.set(cueId, p);
+    return p;
+  }
+
+  function startLoopCue(cueId, targetBus, initialGain, fadeSec) {
+    const slot = loopNodes[cueId];
+    if (!slot || slot.started || !ctx || isSocialMode) return;
+    const buf = buffers.get(cueId);
+    if (!buf) {
+      loadCue(cueId).then((decoded) => {
+        if (!decoded || slot.started || isSocialMode) return;
+        startLoopCue(cueId, targetBus, initialGain, fadeSec);
+        if (cueId === "train" && !muted && !bgSuspended) {
+          rampGain(ambienceGain, AMB_TARGET_GAIN, 0.85);
+        } else {
+          syncTension();
+        }
+      });
+      return;
+    }
+    try {
+      const src = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      src.buffer = buf;
+      src.loop = true;
+      const bounds = computeLoopBounds(buf);
+      if (bounds.end > bounds.start + 0.2) {
+        src.loopStart = bounds.start;
+        src.loopEnd = bounds.end;
+      }
+      gain.gain.value = 0;
+      src.connect(gain);
+      gain.connect(targetBus);
+      src.start(0, bounds.start);
+      slot.src = src;
+      slot.gain = gain;
+      slot.started = true;
+      if (initialGain > 0) {
+        rampGain(gain, initialGain, fadeSec);
+      }
+    } catch (_) {}
+  }
+
+  function preloadCore() {
+    if (isSocialMode || !ctx) return;
+    ["train", "tap", "notif", "msg", "glitch", "clue", "swell", "tick", "heartbeat", "finale"].forEach((id) => {
+      loadCue(id);
+    });
+  }
+
+  function unlock() {
+    if (isSocialMode) return false;
+    const audioCtx = ensureContext();
+    if (!audioCtx) return false;
+    clearTimeout(suspendTimer);
+    unlocked = true;
+    if (!muted && !bgSuspended) {
+      try {
+        if (audioCtx.state === "suspended" && typeof audioCtx.resume === "function") {
+          audioCtx.resume().catch(() => {});
+        }
+      } catch (_) {}
+      rampGain(masterGain, 1.0, 0.08);
+      startLoopCue("train", ambienceGain, 1.0, 0.25);
+      rampGain(ambienceGain, AMB_TARGET_GAIN, 0.85);
+    }
+    preloadCore();
+    syncTension();
+    return true;
+  }
+
+  function play(cueId, opts = {}) {
+    if (isSocialMode || muted || bgSuspended) return false;
+    if (!TP_AUDIO_ASSETS[cueId]) return false;
+    if (!unlocked) unlock();
+    if (!ctx || !sfxGain) return false;
+
+    const requestedAt = Date.now();
+    const delaySec = Math.max(0, Number(opts.delaySec || 0));
+    const gainScale = Number(opts.gainScale || 1);
+    const pitchJitter = Number(opts.pitchJitter || 0);
+    const baseGain = (SFX_GAINS[cueId] ?? dbToGain(-10)) * gainScale;
+
+    const fire = (buf) => {
+      if (!buf || !ctx || muted || bgSuspended) return;
+      if (activeSfxCount >= MAX_ACTIVE_SFX) return;
+      try {
+        const src = ctx.createBufferSource();
+        const g = ctx.createGain();
+        src.buffer = buf;
+        let rate = Number(opts.rate || 1);
+        if (pitchJitter > 0) {
+          rate *= 1 + (Math.random() * 2 - 1) * pitchJitter;
+        }
+        src.playbackRate.value = Math.max(0.5, Math.min(2.0, rate));
+        const volJitter = pitchJitter > 0 ? (1 + (Math.random() * 2 - 1) * 0.06) : 1;
+        g.gain.value = Math.max(0.001, baseGain * volJitter);
+        src.connect(g);
+        g.connect(sfxGain);
+        activeSfxCount++;
+        src.onended = () => {
+          activeSfxCount = Math.max(0, activeSfxCount - 1);
+          try { src.disconnect(); g.disconnect(); } catch (_) {}
+        };
+        src.start(ctx.currentTime + delaySec);
+      } catch (_) {}
+    };
+
+    const cached = buffers.get(cueId);
+    if (cached) {
+      fire(cached);
+      return true;
+    }
+    loadCue(cueId).then((decoded) => {
+      if (!decoded) return;
+      // Drop stale one-shots if network decode took too long so audio stays in sync with UI
+      if (Date.now() - requestedAt > 450) return;
+      fire(decoded);
+    });
+    return true;
+  }
+
+  function syncTension() {
+    if (isSocialMode || !ctx || !unlocked) return;
+    let tickTarget = 0;
+    let hbTarget = 0;
+    if (!muted && !bgSuspended && !state.ending) {
+      if (state.view === "vault" && !state.vaultUnlocked) {
+        tickTarget = TICK_VAULT_GAIN;
+      } else if (state.view === "thread" && state.activeThread === "unknown") {
+        if (state.confrontTurns <= 2 || state.battery <= 6) {
+          hbTarget = HEARTBEAT_GAIN;
+          tickTarget = TICK_CONFRONT_GAIN;
+        } else {
+          tickTarget = dbToGain(-27);
+        }
+      }
+    }
+
+    if (tickTarget > 0) {
+      if (!loopNodes.tick.started) startLoopCue("tick", ambienceGain, tickTarget / AMB_TARGET_GAIN, 0.35);
+      else rampGain(loopNodes.tick.gain, tickTarget / AMB_TARGET_GAIN, 0.3);
+    } else if (loopNodes.tick.started && loopNodes.tick.gain) {
+      rampGain(loopNodes.tick.gain, 0, 0.25);
+    }
+
+    if (hbTarget > 0) {
+      if (!loopNodes.heartbeat.started) startLoopCue("heartbeat", ambienceGain, hbTarget / AMB_TARGET_GAIN, 0.4);
+      else rampGain(loopNodes.heartbeat.gain, hbTarget / AMB_TARGET_GAIN, 0.35);
+    } else if (loopNodes.heartbeat.started && loopNodes.heartbeat.gain) {
+      rampGain(loopNodes.heartbeat.gain, 0, 0.25);
+    }
+  }
+
+  function setMuted(nextMuted) {
+    muted = Boolean(nextMuted);
+    clearTimeout(suspendTimer);
+    if (muted) {
+      if (ctx && masterGain) {
+        rampGain(masterGain, 0, 0.08);
+        suspendTimer = setTimeout(() => {
+          try {
+            if (muted && ctx && ctx.state === "running" && typeof ctx.suspend === "function") {
+              ctx.suspend().catch(() => {});
+            }
+          } catch (_) {}
+        }, 95);
+      }
+    } else {
+      unlock();
+      play("notif", { gainScale: 0.7 });
+    }
+    updateAudioToggleUI();
+    return muted;
+  }
+
+  function toggleMuted() {
+    return setMuted(!muted);
+  }
+
+  function handleBackground(hidden) {
+    bgSuspended = Boolean(hidden);
+    clearTimeout(suspendTimer);
+    if (!ctx || !unlocked) return;
+    if (bgSuspended) {
+      rampGain(masterGain, 0, 0.07);
+      suspendTimer = setTimeout(() => {
+        try {
+          if (bgSuspended && ctx && ctx.state === "running" && typeof ctx.suspend === "function") {
+            ctx.suspend().catch(() => {});
+          }
+        } catch (_) {}
+      }, 85);
+    } else if (!muted) {
+      try {
+        if (ctx.state === "suspended" && typeof ctx.resume === "function") {
+          ctx.resume().catch(() => {});
+        }
+      } catch (_) {}
+      rampGain(masterGain, 1.0, 0.09);
+      syncTension();
+    }
+  }
+
+  function vibrate(pattern) {
+    if (isSocialMode || muted) return;
+    try {
+      if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+        navigator.vibrate(pattern);
+      }
+    } catch (_) {}
+  }
+
+  return {
+    assets: TP_AUDIO_ASSETS,
+    resolveUrl,
+    unlock,
+    play,
+    syncTension,
+    setMuted,
+    toggleMuted,
+    handleBackground,
+    vibrate,
+    isMuted: () => muted,
+    isUnlocked: () => unlocked,
+    getActiveCount: () => activeSfxCount
+  };
+})();
+
+function updateAudioToggleUI() {
+  const btn = document.getElementById("btnAudio");
+  const lbl = document.getElementById("audioToggleLabel");
+  const L = t();
+  const isMuted = TPAudio.isMuted();
+  const aria = isMuted ? L.audioUnmuteAria : L.audioMuteAria;
+  if (btn) {
+    btn.classList.toggle("is-muted", isMuted);
+    btn.setAttribute("aria-pressed", isMuted ? "false" : "true");
+    btn.setAttribute("aria-label", aria);
+    btn.setAttribute("title", aria);
+  }
+  if (lbl) {
+    lbl.textContent = isMuted ? L.audioOffLabel : L.audioOnLabel;
+  }
+}
+
+function toggleAudio() {
+  TPAudio.toggleMuted();
+}
+
 function updateBatteryUI() {
   const pctEl = document.getElementById("batteryPct");
   const fillEl = document.getElementById("batteryFill");
@@ -1424,6 +1927,7 @@ function initConfrontMsgs() {
 
 function setLang(l) {
   state.lang = l;
+  TPAudio.play("tap", { pitchJitter: 0.04 });
   const btnEn = document.getElementById("btnEn");
   const btnZh = document.getElementById("btnZh");
   if (btnEn) btnEn.classList.toggle("active", l === "en");
@@ -1460,18 +1964,24 @@ function resetGame() {
   updateBatteryUI();
   const drawer = document.getElementById("hintDrawer");
   if (drawer) drawer.classList.remove("open");
+  TPAudio.play("tap", { pitchJitter: 0.04 });
   renderAll();
+  TPAudio.syncTension();
 }
 
 function toggleHint() {
   state.hintOpen = !state.hintOpen;
+  TPAudio.play("tap", { pitchJitter: 0.04 });
   const drawer = document.getElementById("hintDrawer");
   if (drawer) drawer.classList.toggle("open", state.hintOpen);
 }
 
 let pushTimer = null;
-function showPush(title, body) {
+function showPush(title, body, opts = {}) {
   if (isSocialMode) return;
+  if (!opts.silent) {
+    TPAudio.play("notif");
+  }
   const el = document.getElementById("pushBanner");
   const tEl = document.getElementById("pushTitle");
   const bEl = document.getElementById("pushBody");
@@ -1496,15 +2006,28 @@ function unlockClue(id, pushTitle, pushBody) {
   if (!state.clues[id]) {
     state.clues[id] = true;
     tpTrack("clue_unlock", id, { total: Object.values(state.clues).filter(Boolean).length });
-    showPush(pushTitle, pushBody);
+    showPush(pushTitle, pushBody, { silent: true });
+    if (id !== "vault") {
+      TPAudio.play("clue");
+      TPAudio.vibrate([16, 26, 20]);
+    }
     renderSide();
   }
 }
 
 function nav(view, param = null) {
-  if (state.view === "lock" && view === "home" && !state.startTime) {
+  const unlockingPhone = state.view === "lock" && view === "home";
+  if (unlockingPhone && !state.startTime) {
     state.startTime = Date.now();
     tpTrack("game_start", "home");
+  }
+  if (unlockingPhone) {
+    TPAudio.unlock();
+    TPAudio.play("tap", { pitchJitter: 0.04 });
+    TPAudio.play("notif", { delaySec: 0.09, gainScale: 0.8 });
+    TPAudio.vibrate(12);
+  } else {
+    TPAudio.play("tap", { pitchJitter: 0.04 });
   }
   state.view = view;
   if (view === "thread") state.activeThread = param;
@@ -1703,6 +2226,7 @@ function renderSide() {
   if (elHint) elHint.textContent = L.hintBtn;
   if (elReset) elReset.textContent = L.resetBtn;
   if (elDrawer) elDrawer.textContent = L.hintText;
+  updateAudioToggleUI();
 
   const foundCount = Object.values(state.clues).filter(Boolean).length;
   if (elCount) elCount.textContent = `${foundCount} / 3`;
@@ -1726,7 +2250,9 @@ function renderScreen() {
 
   if (phoneScreen) {
     phoneScreen.classList.toggle("is-lock", state.view === "lock");
+    phoneScreen.classList.toggle("is-social", isSocialMode);
   }
+  TPAudio.syncTension();
   if (!body) return;
 
   if (state.view === "lock") {
@@ -2125,14 +2651,31 @@ function inspectPhotoExif(id) {
   } else if (id === "ticket") {
     unlockClue("pin", state.lang === "en" ? "Lead #2 Logged" : "收入线索 #2", L.clues[1].label);
   }
+  if (!firstOpen || (id !== "desk" && id !== "ticket")) {
+    TPAudio.play("tap", { pitchJitter: 0.04 });
+  }
   if (firstOpen) drainBattery(1);
   renderScreen();
 }
 
 function tapKey(k) {
-  if (k === "C") { state.pinBuffer = ""; state.pinError = false; renderScreen(); return; }
-  if (k === "⌫") { state.pinBuffer = state.pinBuffer.slice(0, -1); state.pinError = false; renderScreen(); return; }
+  if (k === "C") {
+    state.pinBuffer = "";
+    state.pinError = false;
+    TPAudio.play("tap", { pitchJitter: 0.04, rate: 0.92 });
+    renderScreen();
+    return;
+  }
+  if (k === "⌫") {
+    state.pinBuffer = state.pinBuffer.slice(0, -1);
+    state.pinError = false;
+    TPAudio.play("tap", { pitchJitter: 0.04, rate: 0.95 });
+    renderScreen();
+    return;
+  }
   if (state.pinBuffer.length >= 4) return;
+  TPAudio.play("tap", { pitchJitter: 0.04 });
+  TPAudio.vibrate(8);
   state.pinBuffer += String(k);
   state.pinError = false;
   if (state.pinBuffer.length === 4) {
@@ -2141,9 +2684,14 @@ function tapKey(k) {
       tpTrack("vault_unlock", "2408");
       unlockClue("pin", state.lang === "en" ? "Lead #2 Logged" : "收入线索 #2", t().clues[1].label);
       unlockClue("vault", state.lang === "en" ? "Vault Decrypted!" : "加密相册已破译！", t().clues[2].label);
+      TPAudio.play("swell");
+      TPAudio.play("clue", { delaySec: 0.14, gainScale: 0.8 });
+      TPAudio.vibrate([18, 30, 26]);
       drainBattery(1);
     } else {
       state.pinError = true;
+      TPAudio.play("glitch", { delaySec: 0.04 });
+      TPAudio.vibrate([30, 40, 30]);
       drainBattery(1);
       setTimeout(() => { state.pinBuffer = ""; renderScreen(); }, 420);
     }
@@ -2214,6 +2762,22 @@ function processConfrontTurn(userText, hitId) {
   }
 
   state.confrontMsgs.push({ out: false, text: reply, tag });
+  TPAudio.play("notif", { gainScale: 0.85 });
+  if (hitId === "vault") {
+    TPAudio.play("msg", { delaySec: 0.16 });
+    TPAudio.play("swell", { delaySec: 0.22, gainScale: 0.9 });
+    TPAudio.vibrate([18, 28, 22]);
+  } else if (hitId) {
+    TPAudio.play("msg", { delaySec: 0.16 });
+    TPAudio.play("clue", { delaySec: 0.22, gainScale: 0.8 });
+    TPAudio.vibrate(14);
+  } else {
+    TPAudio.play("msg", { delaySec: 0.16, gainScale: 0.85 });
+    if (state.confrontTurns <= 1) {
+      TPAudio.play("glitch", { delaySec: 0.22, gainScale: 0.75 });
+      TPAudio.vibrate([24, 30, 24]);
+    }
+  }
   tpTrack("confront_turn", hitId || "miss", { turn: 5 - state.confrontTurns, mood: state.mood });
   if (needVaultReminder) {
     state.confrontMsgs.push({ sys: true, text: L.needVaultSys });
@@ -2230,6 +2794,14 @@ function processConfrontTurn(userText, hitId) {
 function triggerEnding(kind) {
   state.ending = kind;
   state.view = "verdict";
+  TPAudio.syncTension();
+  TPAudio.play("finale");
+  if (kind === "bad") {
+    TPAudio.play("glitch", { delaySec: 0.12, gainScale: 0.8 });
+    TPAudio.vibrate([40, 50, 70]);
+  } else {
+    TPAudio.vibrate([22, 35, 30]);
+  }
   tpTrack("ending_reach", kind, { clues: Object.values(state.clues).filter(Boolean).length });
   renderScreen();
 }
@@ -2262,6 +2834,7 @@ document.addEventListener("click", (e) => {
   const arg = el.dataset.arg;
   switch (action) {
     case "setLang": setLang(arg); break;
+    case "toggleAudio": toggleAudio(); break;
     case "toggleHint": toggleHint(); break;
     case "resetGame": resetGame(); break;
     case "hidePush": hidePush(); break;
@@ -2283,6 +2856,27 @@ document.addEventListener("keydown", (e) => {
     sendFreeText();
   }
 });
+
+function onFirstAudioGesture(e) {
+  if (isSocialMode || TPAudio.isUnlocked() || TPAudio.isMuted()) return;
+  try {
+    if (e && e.target && typeof e.target.closest === "function" && e.target.closest('[data-action="toggleAudio"]')) {
+      return;
+    }
+  } catch (_) {}
+  TPAudio.unlock();
+}
+
+document.addEventListener("pointerdown", onFirstAudioGesture, { capture: true, passive: true });
+document.addEventListener("click", onFirstAudioGesture, { capture: true, passive: true });
+document.addEventListener("keydown", onFirstAudioGesture, { capture: true, passive: true });
+document.addEventListener("visibilitychange", () => {
+  TPAudio.handleBackground(Boolean(document.hidden));
+});
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+  window.addEventListener("pagehide", () => TPAudio.handleBackground(true));
+  window.addEventListener("pageshow", () => TPAudio.handleBackground(Boolean(typeof document !== "undefined" && document.hidden)));
+}
 
 function resolveInitialLang() {
   const rootDs = (typeof document !== "undefined" && document.documentElement && document.documentElement.dataset) ? document.documentElement.dataset : {};
